@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Channel Banner Maker – TechPatraa</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Oswald:wght@400;600;700&family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: linear-gradient(135deg, #141e30, #243b55);
+    --card: rgba(255,255,255,0.06);
+    --card-border: rgba(255,255,255,0.1);
+    --green: #1D9E75;
+    --green-light: #25c48f;
+    --green-dark: #0F6E56;
+    --text: #f0f0f0;
+    --muted: #9aa5b4;
+    --accent: rgba(29,158,117,0.15);
+    --radius: 14px;
+    --yt-red: #FF0000;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 20px 16px 60px;
+  }
+
+  .header { text-align: center; margin-bottom: 28px; }
+  .header .badge {
+    display: inline-block; background: var(--accent);
+    border: 1px solid var(--green-dark); color: var(--green-light);
+    font-size: 11px; font-weight: 600; letter-spacing: 1.2px;
+    text-transform: uppercase; padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;
+  }
+  .header h1 {
+    font-size: clamp(22px, 5vw, 32px); font-weight: 700;
+    background: linear-gradient(90deg, #fff 40%, var(--green-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; line-height: 1.2; margin-bottom: 6px;
+  }
+  .header p { color: var(--muted); font-size: 13px; }
+
+  .ad-top { max-width: 360px; margin: 0 auto 20px; text-align: center; }
+  .ad-bottom { max-width: 860px; margin: 24px auto 0; text-align: center; }
+
+  /* TABS */
+  .tabs {
+    display: flex; gap: 6px; background: rgba(0,0,0,0.2);
+    border-radius: 10px; padding: 5px; max-width: 860px;
+    margin: 0 auto 20px; overflow-x: auto; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 1; min-width: 90px; padding: 8px 10px; border: none;
+    border-radius: 7px; background: transparent; color: var(--muted);
+    font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+    white-space: nowrap; font-family: 'Inter', sans-serif; text-align: center;
+  }
+  .tab-btn.active { background: var(--green); color: #fff; }
+
+  .main { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: var(--radius); padding: 18px;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 600; color: var(--green-light);
+    margin-bottom: 14px; display: flex; align-items: center; gap: 6px;
+  }
+
+  /* FORM */
+  .form-row { margin-bottom: 12px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; background: rgba(0,0,0,0.25);
+    border: 1px solid var(--card-border); border-radius: 8px;
+    color: var(--text); font-family: 'Inter', sans-serif; font-size: 13px;
+    padding: 10px 12px; outline: none; transition: border 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--green); }
+  select option { background: #1a2a3a; }
+  input[type="color"] {
+    width: 40px; height: 32px; border: 1px solid var(--card-border);
+    border-radius: 6px; cursor: pointer; background: transparent; padding: 2px;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--green); background: transparent; border: none; padding: 4px 0; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  @media(max-width:520px) { .form-grid, .form-grid-3 { grid-template-columns: 1fr; } }
+
+  .range-row { display: flex; align-items: center; gap: 10px; }
+  .range-val {
+    min-width: 40px; text-align: center; font-size: 12px; font-weight: 600;
+    color: var(--green-light); background: rgba(0,0,0,0.2); border-radius: 5px; padding: 2px 6px;
+  }
+  .color-row { display: flex; align-items: center; gap: 8px; }
+
+  /* TEMPLATE GRID */
+  .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .tpl-card {
+    border-radius: 10px; overflow: hidden; cursor: pointer;
+    border: 2px solid transparent; transition: all 0.2s; position: relative;
+  }
+  .tpl-card:hover, .tpl-card.selected { border-color: var(--green); }
+  .tpl-card canvas { display: block; width: 100%; }
+  .tpl-label {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(0,0,0,0.6); padding: 5px 8px;
+    font-size: 11px; font-weight: 500; color: #fff; text-align: center;
+  }
+  .tpl-card.selected .tpl-label { background: rgba(29,158,117,0.8); }
+
+  /* PREVIEW SECTION */
+  .preview-wrap {
+    background: #0f0f0f; border-radius: 12px; overflow: hidden;
+    padding: 12px;
+  }
+  .preview-label {
+    font-size: 11px; color: var(--muted); margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .preview-label span { color: var(--green-light); font-weight: 600; }
+
+  /* DEVICE TABS */
+  .device-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .device-btn {
+    padding: 5px 12px; border: 1px solid var(--card-border);
+    border-radius: 6px; background: transparent; color: var(--muted);
+    font-size: 11px; cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif;
+  }
+  .device-btn.active { border-color: var(--green); color: var(--green-light); background: var(--accent); }
+
+  /* CANVAS WRAPPER */
+  .canvas-outer {
+    border-radius: 8px; overflow: hidden; position: relative;
+    background: #111; display: flex; align-items: center; justify-content: center;
+  }
+  #banner-canvas { display: block; max-width: 100%; }
+
+  /* SAFE ZONE OVERLAY */
+  .safe-overlay {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none; display: none;
+  }
+  .safe-overlay.visible { display: block; }
+
+  /* ELEMENT CHIPS */
+  .element-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .el-chip {
+    padding: 6px 12px; border-radius: 7px; border: 1px solid var(--card-border);
+    background: rgba(255,255,255,0.04); color: var(--muted); font-size: 12px;
+    cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .el-chip:hover { border-color: var(--green); color: var(--green-light); background: var(--accent); }
+  .el-chip.active { border-color: var(--green); color: var(--green-light); background: var(--accent); }
+
+  /* UPLOAD ZONE */
+  .upload-zone {
+    border: 2px dashed var(--card-border); border-radius: 10px;
+    padding: 20px; text-align: center; cursor: pointer;
+    transition: all 0.2s; position: relative;
+  }
+  .upload-zone:hover { border-color: var(--green); background: var(--accent); }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-zone-text { font-size: 13px; color: var(--muted); }
+
+  /* BTNS */
+  .btn-generate {
+    width: 100%; padding: 13px;
+    background: linear-gradient(135deg, var(--green-dark), var(--green));
+    border: none; border-radius: 10px; color: #fff;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s; font-family: 'Inter', sans-serif;
+  }
+  .btn-generate:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .action-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btn-action {
+    padding: 8px 16px; border-radius: 8px; border: 1px solid var(--card-border);
+    background: rgba(255,255,255,0.04); color: var(--muted); font-size: 12px;
+    font-weight: 500; cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif;
+  }
+  .btn-action:hover { border-color: var(--green); color: var(--green-light); background: var(--accent); }
+  .btn-action.primary { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-action.primary:hover { background: var(--green-light); }
+
+  /* FONT SWATCHES */
+  .font-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .font-chip {
+    padding: 6px 12px; border-radius: 7px; border: 1px solid var(--card-border);
+    background: rgba(255,255,255,0.04); color: var(--text); font-size: 13px;
+    cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif;
+  }
+  .font-chip:hover, .font-chip.selected { border-color: var(--green); color: var(--green-light); background: var(--accent); }
+
+  /* SECTION HIDDEN */
+  .section-hidden { display: none; }
+
+  /* YT SAFE ZONE INFO */
+  .yt-info {
+    background: rgba(255,0,0,0.08); border: 1px solid rgba(255,0,0,0.2);
+    border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .yt-info strong { color: #ff6b6b; }
+
+  /* COLOR SWATCHES */
+  .swatches { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .sw {
+    width: 22px; height: 22px; border-radius: 4px; cursor: pointer;
+    border: 2px solid transparent; transition: transform 0.15s, border-color 0.15s;
+  }
+  .sw:hover { transform: scale(1.2); }
+  .sw.selected { border-color: #fff; }
+
+  /* FAQ */
+  .faq-item { border-bottom: 1px solid var(--card-border); }
+  .faq-item:last-child { border-bottom: none; }
+  .faq-q {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 13px 4px; cursor: pointer; font-size: 13px; font-weight: 500;
+    color: var(--text); gap: 10px; transition: color 0.2s;
+  }
+  .faq-q:hover { color: var(--green-light); }
+  .faq-arrow { font-size: 11px; color: var(--muted); transition: transform 0.25s, color 0.2s; flex-shrink: 0; }
+  .faq-a {
+    font-size: 13px; color: var(--muted); line-height: 1.6;
+    max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s; padding: 0 4px;
+  }
+  .faq-a.open { max-height: 200px; padding: 0 4px 13px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--green); color: #fff; padding: 10px 20px;
+    border-radius: 8px; font-size: 13px; font-weight: 500;
+    opacity: 0; transition: all 0.3s; z-index: 999; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- TOP AD -->
+<div class="ad-top">
+  <script type="text/javascript">
+    atOptions = { 'key': '40481fbfeb3ccbe3f4d81eba78ba36e8', 'format': 'iframe', 'height': 50, 'width': 320, 'params': {} };
+  </script>
+  <script type="text/javascript" src="//www.highperformanceformat.com/40481fbfeb3ccbe3f4d81eba78ba36e8/invoke.js"></script>
+</div>
+
+<div class="header">
+  <div class="badge">▶️ Free Tool</div>
+  <h1>YouTube Channel Banner Maker</h1>
+  <p>Create a professional YouTube channel art banner — no design skills needed</p>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('templates')">🎨 Templates</button>
+  <button class="tab-btn" onclick="switchTab('customize')">✏️ Customize</button>
+  <button class="tab-btn" onclick="switchTab('background')">🖼️ Background</button>
+  <button class="tab-btn" onclick="switchTab('text')">✍️ Text & Fonts</button>
+  <button class="tab-btn" onclick="switchTab('elements')">✨ Elements</button>
+</div>
+
+<div class="main">
+
+  <!-- ===== TAB: TEMPLATES ===== -->
+  <div id="tab-templates">
+    <div class="card">
+      <div class="card-title">🎨 Choose a Template</div>
+      <div class="tpl-grid" id="tpl-grid"></div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: CUSTOMIZE ===== -->
+  <div id="tab-customize" class="section-hidden">
+    <div class="card">
+      <div class="card-title">✏️ Channel Info</div>
+      <div class="form-row">
+        <label>Channel Name</label>
+        <input type="text" id="inp-channel" value="TechPatraa" oninput="renderBanner()">
+      </div>
+      <div class="form-row">
+        <label>Tagline / Subtitle</label>
+        <input type="text" id="inp-tagline" value="Tech Tools · Tips · Tutorials" oninput="renderBanner()">
+      </div>
+      <div class="form-row">
+        <label>Social Handle (optional)</label>
+        <input type="text" id="inp-social" value="@techpatraa" oninput="renderBanner()">
+      </div>
+      <div class="form-row">
+        <label>Upload Schedule / CTA (optional)</label>
+        <input type="text" id="inp-cta" value="New Videos Every Week 🚀" oninput="renderBanner()">
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: BACKGROUND ===== -->
+  <div id="tab-background" class="section-hidden">
+    <div class="card">
+      <div class="card-title">🖼️ Background Style</div>
+
+      <div class="form-row">
+        <label>Background Type</label>
+        <select id="bg-type" onchange="renderBanner()">
+          <option value="gradient">Gradient</option>
+          <option value="solid">Solid Color</option>
+          <option value="pattern">Pattern</option>
+          <option value="image">Uploaded Image</option>
+        </select>
+      </div>
+
+      <div id="bg-gradient-opts">
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Color 1</label>
+            <div class="color-row">
+              <input type="color" id="bg-color1" value="#141e30" oninput="renderBanner()">
+              <input type="text" id="bg-color1-hex" value="#141e30" style="flex:1" oninput="syncBgColor(1)">
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Color 2</label>
+            <div class="color-row">
+              <input type="color" id="bg-color2" value="#1D9E75" oninput="renderBanner()">
+              <input type="text" id="bg-color2-hex" value="#1D9E75" style="flex:1" oninput="syncBgColor(2)">
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Gradient Direction</label>
+          <select id="bg-direction" onchange="renderBanner()">
+            <option value="lr">Left → Right</option>
+            <option value="tb">Top → Bottom</option>
+            <option value="diagonal" selected>Diagonal (135°)</option>
+            <option value="radial">Radial (Center)</option>
+          </select>
+        </div>
+        <div class="swatches" id="palette-swatches"></div>
+      </div>
+
+      <div id="bg-solid-opts" style="display:none">
+        <div class="form-row">
+          <label>Background Color</label>
+          <div class="color-row">
+            <input type="color" id="bg-solid-color" value="#0f0f0f" oninput="renderBanner()">
+            <input type="text" id="bg-solid-hex" value="#0f0f0f" style="flex:1" oninput="syncSolidColor()">
+          </div>
+        </div>
+      </div>
+
+      <div id="bg-pattern-opts" style="display:none">
+        <div class="form-row">
+          <label>Pattern Style</label>
+          <select id="pattern-type" onchange="renderBanner()">
+            <option value="dots">Dots</option>
+            <option value="grid">Grid Lines</option>
+            <option value="diagonal-lines">Diagonal Lines</option>
+            <option value="hexagon">Hexagon</option>
+            <option value="waves">Waves</option>
+          </select>
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Base Color</label>
+            <div class="color-row">
+              <input type="color" id="pattern-bg" value="#0d1b2a" oninput="renderBanner()">
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Pattern Color</label>
+            <div class="color-row">
+              <input type="color" id="pattern-fg" value="#1D9E75" oninput="renderBanner()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bg-image-opts" style="display:none">
+        <div class="upload-zone">
+          <input type="file" id="bg-img-input" accept="image/*" onchange="handleBgImg(this)">
+          <div style="font-size:28px; margin-bottom:6px">🖼️</div>
+          <div class="upload-zone-text">Click to upload background image<br><span style="font-size:11px">Recommended: 2560×1440px</span></div>
+        </div>
+        <div id="bg-img-name" style="font-size:12px; color:var(--green-light); margin-top:6px; display:none"></div>
+        <div class="form-row" style="margin-top:10px">
+          <label>Image Brightness: <span id="bg-brightness-val" style="color:var(--green-light)">70%</span></label>
+          <input type="range" id="bg-brightness" min="20" max="100" value="70" oninput="document.getElementById('bg-brightness-val').textContent=this.value+'%'; renderBanner()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: TEXT ===== -->
+  <div id="tab-text" class="section-hidden">
+    <div class="card">
+      <div class="card-title">✍️ Text Style</div>
+
+      <!-- Channel Name Style -->
+      <div style="font-size:12px; color:var(--green-light); font-weight:600; margin-bottom:10px">Channel Name</div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Font</label>
+          <select id="name-font" onchange="renderBanner()">
+            <option value="Montserrat">Montserrat (Bold)</option>
+            <option value="Oswald">Oswald</option>
+            <option value="Inter">Inter</option>
+            <option value="Arial">Arial Black</option>
+            <option value="Georgia">Georgia</option>
+            <option value="Impact">Impact</option>
+            <option value="Verdana">Verdana</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Size: <span id="name-size-val" style="color:var(--green-light)">80px</span></label>
+          <input type="range" id="name-size" min="30" max="150" value="80" oninput="document.getElementById('name-size-val').textContent=this.value+'px'; renderBanner()">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Color</label>
+          <div class="color-row">
+            <input type="color" id="name-color" value="#ffffff" oninput="renderBanner()">
+            <input type="text" id="name-color-hex" value="#ffffff" style="flex:1" oninput="syncTextColor('name')">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Style</label>
+          <select id="name-weight" onchange="renderBanner()">
+            <option value="900 ">Black</option>
+            <option value="700 ">Bold</option>
+            <option value="600 ">Semi Bold</option>
+            <option value="400 ">Regular</option>
+            <option value="900 italic ">Black Italic</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Text Effect</label>
+        <select id="name-effect" onchange="renderBanner()">
+          <option value="none">None</option>
+          <option value="shadow">Drop Shadow</option>
+          <option value="glow" selected>Glow</option>
+          <option value="stroke">Outline Stroke</option>
+          <option value="gradient">Gradient Fill</option>
+        </select>
+      </div>
+
+      <hr style="border-color:var(--card-border); margin:14px 0">
+
+      <!-- Tagline Style -->
+      <div style="font-size:12px; color:var(--green-light); font-weight:600; margin-bottom:10px">Tagline</div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Font</label>
+          <select id="tag-font" onchange="renderBanner()">
+            <option value="Inter" selected>Inter</option>
+            <option value="Montserrat">Montserrat</option>
+            <option value="Oswald">Oswald</option>
+            <option value="Verdana">Verdana</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Size: <span id="tag-size-val" style="color:var(--green-light)">28px</span></label>
+          <input type="range" id="tag-size" min="14" max="60" value="28" oninput="document.getElementById('tag-size-val').textContent=this.value+'px'; renderBanner()">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Color</label>
+          <div class="color-row">
+            <input type="color" id="tag-color" value="#25c48f" oninput="renderBanner()">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Letter Spacing: <span id="tag-spacing-val" style="color:var(--green-light)">4px</span></label>
+          <input type="range" id="tag-spacing" min="0" max="20" value="4" oninput="document.getElementById('tag-spacing-val').textContent=this.value+'px'; renderBanner()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: ELEMENTS ===== -->
+  <div id="tab-elements" class="section-hidden">
+    <div class="card">
+      <div class="card-title">✨ Decorative Elements</div>
+      <div class="element-grid" id="element-grid"></div>
+      <div style="height:14px"></div>
+
+      <!-- Accent Line -->
+      <div class="form-row">
+        <label>Accent Line Color</label>
+        <div class="color-row">
+          <input type="color" id="accent-color" value="#1D9E75" oninput="renderBanner()">
+          <input type="text" id="accent-hex" value="#1D9E75" style="flex:1" oninput="syncAccentColor()">
+        </div>
+      </div>
+
+      <!-- Logo Upload -->
+      <div class="form-row">
+        <label>Logo / Icon (optional)</label>
+        <div class="upload-zone">
+          <input type="file" id="logo-input" accept="image/*" onchange="handleLogoImg(this)">
+          <div class="upload-zone-text">📷 Upload your logo (PNG recommended)</div>
+        </div>
+        <div id="logo-name-display" style="font-size:12px; color:var(--green-light); margin-top:6px; display:none"></div>
+      </div>
+      <div id="logo-size-row" style="display:none">
+        <div class="form-row">
+          <label>Logo Size: <span id="logo-size-val" style="color:var(--green-light)">15%</span></label>
+          <input type="range" id="logo-size" min="5" max="40" value="15" oninput="document.getElementById('logo-size-val').textContent=this.value+'%'; renderBanner()">
+        </div>
+        <div class="form-row">
+          <label>Logo Position</label>
+          <select id="logo-pos" onchange="renderBanner()">
+            <option value="left">Left Side</option>
+            <option value="right" selected>Right Side</option>
+            <option value="center">Center</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAFE ZONE INFO -->
+  <div class="card">
+    <div class="yt-info">
+      <strong>📐 YouTube Banner Safe Zone:</strong> The full banner is 2560×1440px. Only the center <strong>1546×423px</strong> is visible on all devices. Keep important text inside the safe zone. Use the "Show Safe Zone" button below to visualize it.
+    </div>
+
+    <!-- Device Preview Tabs -->
+    <div class="device-tabs">
+      <button class="device-btn active" onclick="setDevice('desktop')">🖥️ Desktop</button>
+      <button class="device-btn" onclick="setDevice('tablet')">📱 Tablet</button>
+      <button class="device-btn" onclick="setDevice('mobile')">📲 Mobile</button>
+      <button class="device-btn" onclick="setDevice('tv')">📺 TV</button>
+    </div>
+
+    <div class="canvas-outer" id="canvas-outer">
+      <canvas id="banner-canvas"></canvas>
+      <canvas id="safe-canvas" style="position:absolute;top:0;left:0;pointer-events:none;display:none"></canvas>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn-action primary" onclick="downloadBanner('png')">⬇️ Download PNG</button>
+      <button class="btn-action" onclick="downloadBanner('jpg')">⬇️ Download JPG</button>
+      <button class="btn-action" onclick="toggleSafeZone()">📐 Safe Zone</button>
+      <button class="btn-action" onclick="renderBanner()">🔄 Refresh</button>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="card">
+    <div class="card-title">❓ Frequently Asked Questions (FAQ)</div>
+    <div id="faq-list"></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM AD -->
+<div class="ad-bottom">
+  <script type="text/javascript">
+    atOptions = { 'key': '40481fbfeb3ccbe3f4d81eba78ba36e8', 'format': 'iframe', 'height': 50, 'width': 320, 'params': {} };
+  </script>
+  <script type="text/javascript" src="//www.highperformanceformat.com/40481fbfeb3ccbe3f4d81eba78ba36e8/invoke.js"></script>
+</div>
+
+<!-- EFFECTIVECPM -->
+<div id="d6326e2bc11513c8d9ebfbc2f5913f5f"></div>
+<script type="text/javascript" src="//effectivecpmnetwork.com/d6326e2bc11513c8d9ebfbc2f5913f5f/invoke.js"></script>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== CONSTANTS ====================
+const BANNER_W = 2560, BANNER_H = 1440;
+const SAFE_W = 1546, SAFE_H = 423;
+const SAFE_X = (BANNER_W - SAFE_W) / 2;
+const SAFE_Y = (BANNER_H - SAFE_H) / 2;
+
+const DEVICE_CROPS = {
+  desktop: { x: 0, y: (BANNER_H - 423) / 2, w: BANNER_W, h: 423 },
+  tablet:  { x: 246, y: (BANNER_H - 423) / 2, w: 2068, h: 423 },
+  mobile:  { x: 507, y: (BANNER_H - 423) / 2, w: 1546, h: 423 },
+  tv:      { x: 0, y: 0, w: BANNER_W, h: BANNER_H },
+};
+
+const PALETTE_PRESETS = [
+  ['#141e30','#1D9E75'], ['#0f0f0f','#FF0000'], ['#1a1a2e','#e94560'],
+  ['#0d1b2a','#00bfff'], ['#1b1b2f','#f5a623'], ['#0a0a0a','#9b59b6'],
+  ['#003135','#00ff88'], ['#1c0533','#ff6eb4'], ['#0e1117','#58a6ff'],
+  ['#130f40','#f9ca24'],
+];
+
+const ELEMENTS_LIST = [
+  { id: 'accent-line', label: '▬ Accent Line', default: true },
+  { id: 'top-bar', label: '▀ Top Bar', default: false },
+  { id: 'bottom-bar', label: '▄ Bottom Bar', default: true },
+  { id: 'left-block', label: '◧ Left Block', default: false },
+  { id: 'dots-pattern', label: '· · Dot Pattern', default: false },
+  { id: 'circle-deco', label: '○ Circle Deco', default: true },
+  { id: 'grid-lines', label: '⊞ Grid Lines', default: false },
+  { id: 'diagonal-stripe', label: '╱ Diagonal Stripe', default: false },
+  { id: 'glow-center', label: '✦ Center Glow', default: true },
+  { id: 'social-handle', label: '@ Social Handle', default: true },
+  { id: 'cta-text', label: '📅 Schedule/CTA', default: true },
+];
+
+const TEMPLATES_DEF = [
+  { id: 'tech',        label: 'Tech',        bg1:'#0d1b2a', bg2:'#1D9E75', dir:'diagonal', effect:'glow',    nameColor:'#fff', tagColor:'#25c48f', font:'Montserrat', elements:['accent-line','bottom-bar','circle-deco','glow-center','social-handle','cta-text'] },
+  { id: 'gaming',      label: 'Gaming',      bg1:'#0a0a0a', bg2:'#e94560', dir:'diagonal', effect:'stroke',  nameColor:'#fff', tagColor:'#ff6b9d', font:'Impact',      elements:['top-bar','bottom-bar','diagonal-stripe','glow-center','social-handle'] },
+  { id: 'minimal',     label: 'Minimal',     bg1:'#0f0f0f', bg2:'#1a1a1a', dir:'tb',       effect:'none',    nameColor:'#fff', tagColor:'#888',    font:'Inter',       elements:['accent-line','social-handle','cta-text'] },
+  { id: 'youtube',     label: 'YouTube Red', bg1:'#0f0f0f', bg2:'#FF0000', dir:'lr',       effect:'shadow',  nameColor:'#fff', tagColor:'#ff6b6b', font:'Oswald',      elements:['left-block','bottom-bar','glow-center','social-handle','cta-text'] },
+  { id: 'vlog',        label: 'Vlog',        bg1:'#f9ca24', bg2:'#f0932b', dir:'lr',       effect:'shadow',  nameColor:'#1a1a1a', tagColor:'#333', font:'Montserrat', elements:['accent-line','dots-pattern','social-handle','cta-text'] },
+  { id: 'music',       label: 'Music',       bg1:'#1c0533', bg2:'#ff6eb4', dir:'radial',   effect:'glow',    nameColor:'#fff', tagColor:'#ff9fd9', font:'Montserrat',  elements:['circle-deco','glow-center','bottom-bar','social-handle'] },
+  { id: 'education',   label: 'Education',   bg1:'#003135', bg2:'#058185', dir:'diagonal', effect:'none',    nameColor:'#fff', tagColor:'#00e5cc', font:'Oswald',      elements:['accent-line','grid-lines','bottom-bar','social-handle','cta-text'] },
+  { id: 'dark-neon',   label: 'Dark Neon',   bg1:'#0e0e0e', bg2:'#39ff14', dir:'diagonal', effect:'glow',    nameColor:'#39ff14', tagColor:'#fff', font:'Montserrat', elements:['dots-pattern','glow-center','bottom-bar','social-handle'] },
+];
+
+// ==================== STATE ====================
+let activeElements = new Set(['accent-line','bottom-bar','circle-deco','glow-center','social-handle','cta-text']);
+let bgImageData = null;
+let logoImageData = null;
+let showSafeZone = false;
+let currentDevice = 'desktop';
+let selectedTemplate = 'tech';
+
+// ==================== INIT ====================
+function init() {
+  initPaletteSwatches();
+  initElements();
+  initTemplateGrid();
+  initFAQ();
+  renderBanner();
+}
+
+function initPaletteSwatches() {
+  const container = document.getElementById('palette-swatches');
+  container.innerHTML = PALETTE_PRESETS.map((p,i) => `
+    <div class="sw" style="background:linear-gradient(135deg,${p[0]},${p[1]})" onclick="applyPalette('${p[0]}','${p[1]}')" title="${p[0]} → ${p[1]}"></div>
+  `).join('');
+}
+
+function applyPalette(c1, c2) {
+  document.getElementById('bg-color1').value = c1;
+  document.getElementById('bg-color1-hex').value = c1;
+  document.getElementById('bg-color2').value = c2;
+  document.getElementById('bg-color2-hex').value = c2;
+  renderBanner();
+}
+
+function initElements() {
+  const grid = document.getElementById('element-grid');
+  grid.innerHTML = ELEMENTS_LIST.map(el => `
+    <div class="el-chip ${activeElements.has(el.id)?'active':''}" id="elchip-${el.id}" onclick="toggleElement('${el.id}')">
+      ${el.label}
+    </div>
+  `).join('');
+}
+
+function toggleElement(id) {
+  if (activeElements.has(id)) activeElements.delete(id);
+  else activeElements.add(id);
+  document.getElementById('elchip-'+id).classList.toggle('active', activeElements.has(id));
+  renderBanner();
+}
+
+function initTemplateGrid() {
+  const grid = document.getElementById('tpl-grid');
+  grid.innerHTML = TEMPLATES_DEF.map(t => `
+    <div class="tpl-card ${t.id===selectedTemplate?'selected':''}" id="tplcard-${t.id}" onclick="applyTemplate('${t.id}')">
+      <canvas id="tpl-canvas-${t.id}" width="320" height="90"></canvas>
+      <div class="tpl-label">${t.label}</div>
+    </div>
+  `).join('');
+  // Draw mini previews
+  TEMPLATES_DEF.forEach(t => drawMiniPreview(t));
+}
+
+function drawMiniPreview(t) {
+  const canvas = document.getElementById('tpl-canvas-'+t.id);
+  const ctx = canvas.getContext('2d');
+  const W = 320, H = 90;
+  ctx.clearRect(0,0,W,H);
+
+  // BG
+  if (t.dir === 'radial') {
+    const grd = ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,W/2);
+    grd.addColorStop(0, t.bg2); grd.addColorStop(1, t.bg1);
+    ctx.fillStyle = grd;
+  } else {
+    const grd = ctx.createLinearGradient(
+      t.dir==='lr'?0:t.dir==='tb'?0:0, t.dir==='tb'?0:0,
+      t.dir==='lr'?W:t.dir==='tb'?0:W, t.dir==='tb'?H:t.dir==='diagonal'?H:0
+    );
+    grd.addColorStop(0, t.bg1); grd.addColorStop(1, t.bg2);
+    ctx.fillStyle = grd;
+  }
+  ctx.fillRect(0,0,W,H);
+
+  // Name
+  ctx.font = `bold 16px ${t.font}, sans-serif`;
+  ctx.fillStyle = t.nameColor;
+  ctx.textAlign = 'center';
+  ctx.fillText('Channel Name', W/2, H/2+5);
+
+  // Bottom bar
+  if (t.elements.includes('bottom-bar')) {
+    ctx.fillStyle = t.bg2;
+    ctx.fillRect(0, H-5, W, 5);
+  }
+  if (t.elements.includes('accent-line')) {
+    ctx.fillStyle = t.tagColor;
+    ctx.fillRect(W/2-30, H/2+15, 60, 2);
+  }
+}
+
+function applyTemplate(id) {
+  selectedTemplate = id;
+  document.querySelectorAll('.tpl-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('tplcard-'+id).classList.add('selected');
+
+  const t = TEMPLATES_DEF.find(t => t.id === id);
+  // Apply bg
+  document.getElementById('bg-type').value = 'gradient';
+  document.getElementById('bg-color1').value = t.bg1;
+  document.getElementById('bg-color1-hex').value = t.bg1;
+  document.getElementById('bg-color2').value = t.bg2;
+  document.getElementById('bg-color2-hex').value = t.bg2;
+  document.getElementById('bg-direction').value = t.dir;
+  // Apply text
+  document.getElementById('name-color').value = t.nameColor;
+  document.getElementById('name-color-hex').value = t.nameColor;
+  document.getElementById('tag-color').value = t.tagColor;
+  document.getElementById('name-font').value = t.font;
+  document.getElementById('name-effect').value = t.effect;
+  // Apply elements
+  activeElements = new Set(t.elements);
+  document.querySelectorAll('.el-chip').forEach(chip => {
+    const id2 = chip.id.replace('elchip-','');
+    chip.classList.toggle('active', activeElements.has(id2));
+  });
+  showBgOpts('gradient');
+  renderBanner();
+}
+
+// ==================== BG TYPE ====================
+function showBgOpts(type) {
+  ['gradient','solid','pattern','image'].forEach(t => {
+    const el = document.getElementById('bg-'+t+'-opts');
+    if (el) el.style.display = t === type ? 'block' : 'none';
+  });
+}
+
+document.getElementById('bg-type').addEventListener('change', function() {
+  showBgOpts(this.value);
+  renderBanner();
+});
+
+function handleBgImg(input) {
+  const file = input.files[0]; if (!file) return;
+  document.getElementById('bg-img-name').textContent = '✅ ' + file.name;
+  document.getElementById('bg-img-name').style.display = 'block';
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => { bgImageData = img; renderBanner(); };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleLogoImg(input) {
+  const file = input.files[0]; if (!file) return;
+  document.getElementById('logo-name-display').textContent = '✅ ' + file.name;
+  document.getElementById('logo-name-display').style.display = 'block';
+  document.getElementById('logo-size-row').style.display = 'block';
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => { logoImageData = img; renderBanner(); };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ==================== SYNC COLORS ====================
+function syncBgColor(n) {
+  const hex = document.getElementById('bg-color'+n+'-hex').value;
+  if (/^#[0-9a-fA-F]{6}$/.test(hex)) { document.getElementById('bg-color'+n).value = hex; renderBanner(); }
+}
+function syncSolidColor() {
+  const hex = document.getElementById('bg-solid-hex').value;
+  if (/^#[0-9a-fA-F]{6}$/.test(hex)) { document.getElementById('bg-solid-color').value = hex; renderBanner(); }
+}
+function syncTextColor(who) {
+  const hex = document.getElementById(who+'-color-hex').value;
+  if (/^#[0-9a-fA-F]{6}$/.test(hex)) { document.getElementById(who+'-color').value = hex; renderBanner(); }
+}
+function syncAccentColor() {
+  const hex = document.getElementById('accent-hex').value;
+  if (/^#[0-9a-fA-F]{6}$/.test(hex)) { document.getElementById('accent-color').value = hex; renderBanner(); }
+}
+
+// ==================== TABS ====================
+function switchTab(tab) {
+  ['templates','customize','background','text','elements'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('section-hidden', t !== tab);
+  });
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', ['templates','customize','background','text','elements'][i] === tab);
+  });
+}
+
+// ==================== DEVICE ====================
+function setDevice(d) {
+  currentDevice = d;
+  document.querySelectorAll('.device-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', ['desktop','tablet','mobile','tv'][i] === d);
+  });
+  renderBanner();
+}
+
+// ==================== SAFE ZONE ====================
+function toggleSafeZone() {
+  showSafeZone = !showSafeZone;
+  renderBanner();
+}
+
+// ==================== MAIN RENDER ====================
+function renderBanner() {
+  const canvas = document.getElementById('banner-canvas');
+  const ctx = canvas.getContext('2d');
+
+  // Work in full 2560x1440, then display crop
+  const offscreen = document.createElement('canvas');
+  offscreen.width = BANNER_W; offscreen.height = BANNER_H;
+  const oc = offscreen.getContext('2d');
+
+  drawBackground(oc);
+  drawDecoElements(oc);
+  drawTextLayers(oc);
+  if (logoImageData) drawLogo(oc);
+
+  // Crop for current device view
+  const crop = DEVICE_CROPS[currentDevice];
+  const displayW = Math.min(canvas.parentElement.clientWidth || 800, 800);
+  const scale = displayW / crop.w;
+  canvas.width = crop.w;
+  canvas.height = crop.h;
+  canvas.style.width = displayW + 'px';
+  canvas.style.height = Math.round(crop.h * scale) + 'px';
+  ctx.drawImage(offscreen, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
+
+  // Safe zone overlay
+  if (showSafeZone && currentDevice !== 'mobile') {
+    const safeCanvas = document.getElementById('safe-canvas');
+    safeCanvas.width = crop.w; safeCanvas.height = crop.h;
+    safeCanvas.style.width = displayW + 'px';
+    safeCanvas.style.height = Math.round(crop.h * scale) + 'px';
+    safeCanvas.style.display = 'block';
+    const sc = safeCanvas.getContext('2d');
+    sc.clearRect(0,0,crop.w,crop.h);
+
+    const sx = SAFE_X - crop.x, sy = SAFE_Y - crop.y;
+    sc.strokeStyle = 'rgba(255,220,0,0.8)';
+    sc.lineWidth = 3;
+    sc.setLineDash([10,6]);
+    sc.strokeRect(sx, sy, SAFE_W, SAFE_H);
+
+    sc.fillStyle = 'rgba(0,0,0,0.4)';
+    sc.fillRect(0,0,sx,crop.h);
+    sc.fillRect(sx+SAFE_W,0,crop.w-sx-SAFE_W,crop.h);
+
+    sc.fillStyle = 'rgba(255,220,0,0.7)';
+    sc.font = 'bold 14px Inter';
+    sc.textAlign = 'center';
+    sc.fillText('SAFE ZONE — Visible on all devices', sx + SAFE_W/2, sy - 10);
+  } else {
+    document.getElementById('safe-canvas').style.display = 'none';
+  }
+}
+
+// ==================== DRAW BACKGROUND ====================
+function drawBackground(ctx) {
+  const W = BANNER_W, H = BANNER_H;
+  const bgType = document.getElementById('bg-type').value;
+
+  if (bgType === 'image' && bgImageData) {
+    const brightness = parseInt(document.getElementById('bg-brightness').value) / 100;
+    ctx.drawImage(bgImageData, 0, 0, W, H);
+    ctx.fillStyle = `rgba(0,0,0,${1 - brightness})`;
+    ctx.fillRect(0, 0, W, H);
+    return;
+  }
+
+  if (bgType === 'solid') {
+    ctx.fillStyle = document.getElementById('bg-solid-color').value;
+    ctx.fillRect(0, 0, W, H);
+    return;
+  }
+
+  if (bgType === 'pattern') {
+    const bgCol = document.getElementById('pattern-bg').value;
+    const fgCol = document.getElementById('pattern-fg').value;
+    ctx.fillStyle = bgCol; ctx.fillRect(0,0,W,H);
+    const pat = document.getElementById('pattern-type').value;
+    ctx.strokeStyle = fgCol + '55'; ctx.fillStyle = fgCol + '55';
+
+    if (pat === 'dots') {
+      for (let x=0; x<W; x+=60) for (let y=0; y<H; y+=60) {
+        ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+      }
+    } else if (pat === 'grid') {
+      ctx.lineWidth = 1;
+      for (let x=0; x<W; x+=80) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+      for (let y=0; y<H; y+=80) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+    } else if (pat === 'diagonal-lines') {
+      ctx.lineWidth = 2;
+      for (let i=-H; i<W+H; i+=60) {
+        ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i+H,H); ctx.stroke();
+      }
+    } else if (pat === 'hexagon') {
+      ctx.lineWidth = 1.5;
+      const s = 60;
+      for (let row=0; row*s*1.5<H+s; row++) {
+        for (let col=0; col*s*1.73<W+s; col++) {
+          const cx = col*s*1.73 + (row%2)*s*0.87, cy = row*s*1.5;
+          ctx.beginPath();
+          for (let i=0;i<6;i++) {
+            const angle=Math.PI/180*(60*i-30);
+            i===0?ctx.moveTo(cx+s*Math.cos(angle),cy+s*Math.sin(angle)):ctx.lineTo(cx+s*Math.cos(angle),cy+s*Math.sin(angle));
+          }
+          ctx.closePath(); ctx.stroke();
+        }
+      }
+    } else if (pat === 'waves') {
+      ctx.lineWidth = 2;
+      for (let y=0; y<H; y+=40) {
+        ctx.beginPath(); ctx.moveTo(0,y);
+        for (let x=0; x<W; x+=4) ctx.lineTo(x, y+Math.sin(x/60)*20);
+        ctx.stroke();
+      }
+    }
+    return;
+  }
+
+  // Gradient
+  const c1 = document.getElementById('bg-color1').value;
+  const c2 = document.getElementById('bg-color2').value;
+  const dir = document.getElementById('bg-direction').value;
+  let grd;
+  if (dir === 'radial') {
+    grd = ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,W*0.7);
+  } else if (dir === 'lr') {
+    grd = ctx.createLinearGradient(0,0,W,0);
+  } else if (dir === 'tb') {
+    grd = ctx.createLinearGradient(0,0,0,H);
+  } else {
+    grd = ctx.createLinearGradient(0,0,W,H);
+  }
+  grd.addColorStop(0, c1); grd.addColorStop(1, c2);
+  ctx.fillStyle = grd; ctx.fillRect(0,0,W,H);
+}
+
+// ==================== DRAW ELEMENTS ====================
+function drawDecoElements(ctx) {
+  const W = BANNER_W, H = BANNER_H;
+  const accentCol = document.getElementById('accent-color').value;
+  const c2 = document.getElementById('bg-color2').value;
+  const usedColor = accentCol;
+
+  if (activeElements.has('glow-center')) {
+    const grd = ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,600);
+    grd.addColorStop(0, usedColor+'30'); grd.addColorStop(1, 'transparent');
+    ctx.fillStyle = grd; ctx.fillRect(0,0,W,H);
+  }
+
+  if (activeElements.has('top-bar')) {
+    ctx.fillStyle = usedColor; ctx.fillRect(0,0,W,14);
+  }
+  if (activeElements.has('bottom-bar')) {
+    ctx.fillStyle = usedColor; ctx.fillRect(0,H-14,W,14);
+  }
+  if (activeElements.has('left-block')) {
+    const grd = ctx.createLinearGradient(0,0,400,0);
+    grd.addColorStop(0, usedColor+'cc'); grd.addColorStop(1, 'transparent');
+    ctx.fillStyle = grd; ctx.fillRect(0,0,400,H);
+  }
+  if (activeElements.has('circle-deco')) {
+    ctx.save();
+    ctx.globalAlpha = 0.12;
+    ctx.strokeStyle = usedColor; ctx.lineWidth = 40;
+    ctx.beginPath(); ctx.arc(W-400, H/2, 500, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(W-400, H/2, 300, 0, Math.PI*2); ctx.stroke();
+    ctx.restore();
+  }
+  if (activeElements.has('dots-pattern')) {
+    ctx.save(); ctx.globalAlpha = 0.08; ctx.fillStyle = '#fff';
+    for (let x=0; x<W; x+=50) for (let y=0; y<H; y+=50) {
+      ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  if (activeElements.has('grid-lines')) {
+    ctx.save(); ctx.globalAlpha = 0.07; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+    for (let x=0; x<W; x+=100) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for (let y=0; y<H; y+=100) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+    ctx.restore();
+  }
+  if (activeElements.has('diagonal-stripe')) {
+    ctx.save(); ctx.globalAlpha = 0.06; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(300,0); ctx.lineTo(0,300); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(W,H); ctx.lineTo(W-300,H); ctx.lineTo(W,H-300); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  if (activeElements.has('accent-line')) {
+    ctx.fillStyle = usedColor;
+    ctx.fillRect(SAFE_X, H/2 + 60, 300, 6);
+  }
+}
+
+// ==================== DRAW TEXT ====================
+function drawTextLayers(ctx) {
+  const W = BANNER_W, H = BANNER_H;
+  const channelName = document.getElementById('inp-channel').value || 'Your Channel';
+  const tagline     = document.getElementById('inp-tagline').value || '';
+  const social      = document.getElementById('inp-social').value || '';
+  const cta         = document.getElementById('inp-cta').value || '';
+
+  const nameFont    = document.getElementById('name-font').value;
+  const nameSize    = parseInt(document.getElementById('name-size').value);
+  const nameColor   = document.getElementById('name-color').value;
+  const nameWeight  = document.getElementById('name-weight').value;
+  const nameEffect  = document.getElementById('name-effect').value;
+  const tagFont     = document.getElementById('tag-font').value;
+  const tagSize     = parseInt(document.getElementById('tag-size').value);
+  const tagColor    = document.getElementById('tag-color').value;
+  const tagSpacing  = parseInt(document.getElementById('tag-spacing').value);
+  const accentColor = document.getElementById('accent-color').value;
+
+  const cx = W / 2, cy = H / 2;
+
+  // === CHANNEL NAME ===
+  ctx.save();
+  ctx.font = `${nameWeight}${nameSize}px ${nameFont}, sans-serif`;
+  ctx.textAlign = 'center';
+
+  if (nameEffect === 'shadow') {
+    ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 20; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 4;
+  } else if (nameEffect === 'glow') {
+    ctx.shadowColor = accentColor; ctx.shadowBlur = 40; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+  }
+
+  if (nameEffect === 'gradient') {
+    const grd = ctx.createLinearGradient(cx - 400, 0, cx + 400, 0);
+    grd.addColorStop(0, '#fff'); grd.addColorStop(1, accentColor);
+    ctx.fillStyle = grd;
+  } else {
+    ctx.fillStyle = nameColor;
+  }
+
+  if (nameEffect === 'stroke') {
+    ctx.strokeStyle = accentColor; ctx.lineWidth = 4; ctx.strokeText(channelName, cx, cy + nameSize/3);
+  }
+  ctx.fillText(channelName, cx, cy + nameSize/3);
+  ctx.restore();
+
+  // === TAGLINE ===
+  if (tagline) {
+    ctx.save();
+    ctx.font = `600 ${tagSize}px ${tagFont}, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = tagColor;
+    ctx.globalAlpha = 0.9;
+
+    // Letter spacing via manual draw
+    const letters = tagline.toUpperCase().split('');
+    let totalW = 0;
+    ctx.font = `600 ${tagSize}px ${tagFont}, sans-serif`;
+    letters.forEach(l => { totalW += ctx.measureText(l).width + tagSpacing; });
+    let startX = cx - totalW / 2;
+    letters.forEach(l => {
+      ctx.fillText(l, startX + ctx.measureText(l).width/2, cy + nameSize/3 + tagSize + 24);
+      startX += ctx.measureText(l).width + tagSpacing;
+    });
+    ctx.restore();
+  }
+
+  // === SOCIAL HANDLE ===
+  if (activeElements.has('social-handle') && social) {
+    ctx.save();
+    ctx.font = `500 ${Math.round(tagSize * 0.85)}px Inter, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff99';
+    ctx.fillText(social, cx, cy + nameSize/3 + tagSize + 24 + tagSize + 30);
+    ctx.restore();
+  }
+
+  // === CTA / SCHEDULE ===
+  if (activeElements.has('cta-text') && cta) {
+    ctx.save();
+    ctx.font = `500 ${Math.round(tagSize * 0.8)}px Inter, sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = accentColor + 'cc';
+    ctx.fillText(cta, SAFE_X + SAFE_W - 20, H/2 + nameSize/3 + tagSize + 24 + tagSize + 60);
+    ctx.restore();
+  }
+}
+
+// ==================== DRAW LOGO ====================
+function drawLogo(ctx) {
+  if (!logoImageData) return;
+  const W = BANNER_W, H = BANNER_H;
+  const sizeP = parseInt(document.getElementById('logo-size').value) / 100;
+  const logoW = W * sizeP;
+  const logoH = (logoImageData.height / logoImageData.width) * logoW;
+  const pos = document.getElementById('logo-pos').value;
+  const pad = 60;
+  let lx, ly;
+  if (pos === 'left')   { lx = SAFE_X + pad; ly = H/2 - logoH/2; }
+  else if (pos === 'right') { lx = SAFE_X + SAFE_W - logoW - pad; ly = H/2 - logoH/2; }
+  else                  { lx = W/2 - logoW/2; ly = H/2 - logoH/2; }
+  ctx.drawImage(logoImageData, lx, ly, logoW, logoH);
+}
+
+// ==================== DOWNLOAD ====================
+function downloadBanner(format) {
+  const offscreen = document.createElement('canvas');
+  offscreen.width = BANNER_W; offscreen.height = BANNER_H;
+  const oc = offscreen.getContext('2d');
+  drawBackground(oc);
+  drawDecoElements(oc);
+  drawTextLayers(oc);
+  if (logoImageData) drawLogo(oc);
+
+  const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
+  const quality = format === 'jpg' ? 0.95 : 1;
+  const a = document.createElement('a');
+  a.href = offscreen.toDataURL(mime, quality);
+  a.download = `youtube-banner-techpatraa.${format}`;
+  a.click();
+  showToast(`✅ Downloaded full 2560×1440 ${format.toUpperCase()}!`);
+}
+
+// ==================== FAQ ====================
+const FAQS = [
+  { q: "What is the correct size for a YouTube channel banner?", a: "YouTube recommends a banner size of 2560×1440 pixels. This tool generates banners at exactly this resolution for the best quality across all devices." },
+  { q: "What is the YouTube safe zone?", a: "The safe zone is the center 1546×423 pixels of the banner that is visible on all devices including mobile, tablet, desktop, and TV. Always keep your important text and logo inside this area." },
+  { q: "Can I preview how the banner looks on different devices?", a: "Yes! Use the Desktop, Tablet, Mobile, and TV preview buttons to see how your banner will appear on each device type. Click 'Safe Zone' to highlight the safe area with a yellow dashed border." },
+  { q: "Can I upload my own background image?", a: "Yes! Go to the Background tab, select 'Uploaded Image' from the dropdown, and upload your image. You can also adjust the brightness to make text more readable." },
+  { q: "Can I add my channel logo to the banner?", a: "Yes! Go to the Elements tab and upload your logo. You can control the logo size and position (left, right, or center)." },
+  { q: "Which file format should I download?", a: "Download PNG for the best quality with lossless compression. Download JPG if you need a smaller file size. YouTube accepts both formats for channel banners." },
+  { q: "How do I upload the banner to YouTube?", a: "Go to your YouTube channel, click 'Customize channel', then click on the banner area and select 'Upload photo'. Upload the downloaded file and position it as needed." },
+  { q: "Can I use custom fonts in the banner?", a: "Yes! The Text tab offers several font choices including Montserrat, Oswald, Inter, Impact, and more. You can also set the size, weight, color, and text effects." },
+  { q: "Is this tool free to use?", a: "Yes, the YouTube Channel Banner Maker is completely free. No account, signup, or payment required." },
+  { q: "Does this tool work on mobile devices?", a: "Yes, the tool is fully mobile-friendly. However, for the best banner creation experience, a desktop or laptop is recommended due to the larger screen size." }
+];
+
+function initFAQ() {
+  document.getElementById('faq-list').innerHTML = FAQS.map((f, i) => `
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFAQ(${i})">
+        <span>${f.q}</span>
+        <span class="faq-arrow" id="faq-arrow-${i}">▼</span>
+      </div>
+      <div class="faq-a" id="faq-a-${i}">${f.a}</div>
+    </div>
+  `).join('');
+}
+
+function toggleFAQ(i) {
+  const ans = document.getElementById('faq-a-'+i), arrow = document.getElementById('faq-arrow-'+i);
+  const isOpen = ans.classList.contains('open');
+  document.querySelectorAll('.faq-a').forEach(el => el.classList.remove('open'));
+  document.querySelectorAll('.faq-arrow').forEach(el => { el.style.transform=''; el.style.color=''; });
+  if (!isOpen) { ans.classList.add('open'); arrow.style.transform='rotate(180deg)'; arrow.style.color='var(--green-light)'; }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Init
+window.addEventListener('load', init);
+window.addEventListener('resize', renderBanner);
+</script>
+</body>
+</html>
